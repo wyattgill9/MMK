@@ -1,0 +1,136 @@
+/-!
+# One semantics, four logics
+
+A valuation says separately whether an atom is *told true* and whether it is *told false*.
+A logic is nothing more than the valuations it admits:
+
+|               | no gaps | gaps |
+|---------------|---------|------|
+| **no gluts**  | CL      | K3   |
+| **gluts**     | LP      | FDE  |
+-/
+
+namespace Mmk
+
+/-- First-order formulas over a domain `D`, with atoms drawn from a vocabulary `A`. -/
+inductive Formula (D : Type) (A : Type → Type) where
+  | atom (a : A D)
+  | neg  (p : Formula D A)
+  | and  (p q : Formula D A)
+  | cond (p q : Formula D A)
+  | all  (p : D → Formula D A)
+
+namespace Formula
+
+variable {D : Type} {A : Type → Type}
+
+instance : Coe (A D) (Formula D A) := ⟨atom⟩
+
+def or  (p q : Formula D A) : Formula D A := neg (and (neg p) (neg q))
+def mat (p q : Formula D A) : Formula D A := neg (and p (neg q))
+def ex  (p : D → Formula D A) : Formula D A := neg (all fun x => neg (p x))
+
+/-- `p.eval v true`: `p` is told true. `p.eval v false`: `p` is told false. -/
+def eval (v : Bool → A D → Prop) : Bool → Formula D A → Prop
+  | b,     atom a   => v b a
+  | b,     neg p    => p.eval v !b
+  | true,  and p q  => p.eval v true ∧ q.eval v true
+  | false, and p q  => p.eval v false ∨ q.eval v false
+  | true,  cond p q => p.eval v true → q.eval v true
+  | false, cond p q => p.eval v true ∧ q.eval v false
+  | true,  all p    => ∀ x, (p x).eval v true
+  | false, all p    => ∃ x, (p x).eval v false
+
+end Formula
+
+prefix:max "∼" => Formula.neg
+infixr:35 " ⋏ " => Formula.and
+infixr:30 " ⋎ " => Formula.or
+infixr:25 " ⊃ " => Formula.mat
+infixr:25 " ⇒ " => Formula.cond
+macro:25 "⋀ " x:ident ", " p:term:25 : term => `(Formula.all fun $x => $p)
+macro:25 "⋁ " x:ident ", " p:term:25 : term => `(Formula.ex fun $x => $p)
+
+/-- Two readings of "if … then". They agree in CL and come apart elsewhere. -/
+inductive Conditional where
+  /-- `p ⊃ q`, that is, not both `p` and not-`q`. -/
+  | material
+  /-- `p ⇒ q`, which supports modus ponens in all four logics. -/
+  | detachable
+
+def Conditional.of {D A} : Conditional → Formula D A → Formula D A → Formula D A
+  | material,   p, q => p ⊃ q
+  | detachable, p, q => p ⇒ q
+
+structure Logic where
+  gluts : Bool
+  gaps  : Bool
+
+namespace Logic
+
+def CL  : Logic := ⟨false, false⟩
+def K3  : Logic := ⟨false, true⟩
+def LP  : Logic := ⟨true,  false⟩
+def FDE : Logic := ⟨true,  true⟩
+
+def Admits (L : Logic) {α : Type} (v : Bool → α → Prop) : Prop :=
+  (L.gluts ∨ ∀ a, ¬(v true a ∧ v false a)) ∧ (L.gaps ∨ ∀ a, v true a ∨ v false a)
+
+/-- `M ≤ L`: every valuation `M` admits, `L` admits too. -/
+instance : LE Logic := ⟨fun M L => (M.gluts → L.gluts) ∧ (M.gaps → L.gaps)⟩
+
+instance (M L : Logic) : Decidable (M ≤ L) :=
+  inferInstanceAs (Decidable ((M.gluts → L.gluts) ∧ (M.gaps → L.gaps)))
+
+theorem Admits.mono {M L : Logic} (h : M ≤ L) {α : Type} {v : Bool → α → Prop}
+    (hv : M.Admits v) : L.Admits v :=
+  ⟨hv.1.imp_left h.1, hv.2.imp_left h.2⟩
+
+end Logic
+
+/-- A sentence makes sense over any domain. -/
+abbrev Sentence (A : Type → Type) := ∀ D, Formula D A
+abbrev Theory (A : Type → Type) := ∀ D, List (Formula D A)
+
+variable {A : Type → Type}
+
+def Entails (L : Logic) (Γ : Theory A) (c : Sentence A) : Prop :=
+  ∀ D v, L.Admits v → (∀ p ∈ Γ D, p.eval v true) → (c D).eval v true
+
+def Consistent (L : Logic) (Γ : Theory A) : Prop :=
+  ∃ D v, L.Admits v ∧ ∀ p ∈ Γ D, p.eval v true
+
+/-- A verse read as an argument. What we add to the text is kept apart from the text. -/
+structure Argument (A : Type → Type) where
+  text       : Theory A
+  supplied   : Theory A
+  conclusion : Sentence A
+
+namespace Argument
+
+def premises (a : Argument A) : Theory A := fun D => a.text D ++ a.supplied D
+
+/-- The argument establishes its conclusion. -/
+def Valid (a : Argument A) (L : Logic) : Prop := Entails L a.premises a.conclusion
+
+/-- The argument leaves no room for the thesis `t`, whether or not it establishes `∼t`. -/
+def Refutes (a : Argument A) (L : Logic) (t : Sentence A) : Prop :=
+  ¬ Consistent L fun D => t D :: a.premises D
+
+variable {a : Argument A} {t : Sentence A} {L M : Logic}
+
+theorem Valid.mono (ha : a.Valid L) (h : M ≤ L := by decide) : a.Valid M :=
+  fun D v hv => ha D v (hv.mono h)
+
+theorem Refutes.mono (ha : a.Refutes L t) (h : M ≤ L := by decide) : a.Refutes M t :=
+  fun ⟨D, v, hv, hp⟩ => ha ⟨D, v, hv.mono h, hp⟩
+
+end Argument
+
+/-- Unfold a claim about an argument into plain logic. -/
+macro "sem" : tactic => `(tactic|
+  simp [Argument.Valid, Argument.Refutes, Argument.premises, Entails, Consistent,
+    Logic.Admits, Logic.CL, Logic.K3, Logic.LP, Logic.FDE, Conditional.of,
+    Formula.eval, Formula.or, Formula.mat, Formula.ex])
+
+end Mmk
