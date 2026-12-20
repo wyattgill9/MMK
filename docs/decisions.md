@@ -55,7 +55,7 @@ It is kept because the verse states it.
 
 ### The rival encoding
 
-One could instead define "without a cause" as "neither from self nor from other". The fourth denial becomes `∼(arises x ⋏ ∼(fromSelf x) ⋏ ∼(fromOther x))`. Theorems are in the namespace `Mmk.Ch01.rival`.
+One could instead define "without a cause" as "neither from self nor from other". The fourth denial becomes `∼(arises x ⋏ ∼(fromSelf x) ⋏ ∼(fromOther x))`. Theorems are in the namespace `Mmk.Ch01.rival` ([V1_1.lean](../Mmk/Ch01/V1_1.lean)).
 
 | Does it prove "nothing arises"? | CL | K3 | LP | FDE |
 |---|---|---|---|---|

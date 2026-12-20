@@ -19,7 +19,7 @@ There are no dependencies beyond Lean. If it builds, every result is proved.
 | | |
 |---|---|
 | [text/ch01.md](text/ch01.md) | Sanskrit and translation |
-| [Mmk/Ch01.lean](Mmk/Ch01.lean) | the verses as arguments, with their theorems |
+| [Mmk/Ch01/](Mmk/Ch01/) | the verses as arguments, with their theorems, one file per verse |
 | [docs/results.md](docs/results.md) | which verse is valid in which logic |
 | [docs/decisions.md](docs/decisions.md) | the interpretive choices behind the encodings |
 | [Mmk/Logic.lean](Mmk/Logic.lean) | the four logics |

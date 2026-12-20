@@ -4,7 +4,7 @@ Each cell names the theorem that proves it. CL is classical logic, K3 allows gap
 
 ## 1.1: nothing arises from itself, another, both, or without a cause
 
-Theorems are in the namespace `Mmk.Ch01.v1_1` ([Ch01.lean](../Mmk/Ch01.lean)).
+Theorems are in the namespace `Mmk.Ch01.v1_1` ([V1_1.lean](../Mmk/Ch01/V1_1.lean)).
 
 ### Does it prove "nothing arises"?
 
