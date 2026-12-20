@@ -6,6 +6,10 @@ Each verse is stated as an argument, and Lean checks which logics it is valid in
 
 **Status:** verse 1.1.
 
+- [text/ch01.md](text/ch01.md): Sanskrit and translation
+- [Mmk/Ch01/](Mmk/Ch01/): the verses as arguments, one file each
+- [docs/ch01.md](docs/ch01.md): results, and the choices behind them
+
 ## Build
 
 ```sh
@@ -13,15 +17,5 @@ lake build --wfail
 ```
 
 There are no dependencies beyond Lean. If it builds, every result is proved.
-
-## Read
-
-| | |
-|---|---|
-| [text/ch01.md](text/ch01.md) | Sanskrit and translation |
-| [Mmk/Ch01/](Mmk/Ch01/) | the verses as arguments, with their theorems, one file per verse |
-| [docs/results.md](docs/results.md) | which verse is valid in which logic |
-| [docs/decisions.md](docs/decisions.md) | the interpretive choices behind the encodings |
-| [Mmk/Logic.lean](Mmk/Logic.lean) | the four logics |
 
 A result says that an encoding is valid or invalid. It does not say that the encoding is the right reading of the verse, or that its premises are true.
