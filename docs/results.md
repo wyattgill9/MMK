@@ -6,16 +6,32 @@ Each cell names the theorem that proves it. CL is classical logic, K3 allows gap
 
 Theorems are in the namespace `Mmk.Ch01.v1_1` ([Ch01.lean](../Mmk/Ch01.lean)).
 
-| | CL | K3 | LP | FDE |
-|---|---|---|---|---|
-| **Proves "nothing arises"**, material conditional | valid<br>`material_CL` | valid<br>`material_K3` | invalid<br>`material_LP` | invalid<br>`material_FDE` |
-| **Proves "nothing arises"**, detachable conditional | valid<br>`detachable_CL` | invalid<br>`detachable_K3` | invalid<br>`detachable_LP` | invalid<br>`detachable_FDE` |
-| **Refutes "something arises"**, either conditional | yes<br>`refutes_CL` | yes<br>`refutes_K3` | no<br>`refutes_LP` | no<br>`refutes_FDE` |
+### Does it prove "nothing arises"?
 
-- **Refuting is not always proving the negation.** In K3 with the detachable conditional, the argument rules out "something arises" without establishing "nothing arises".
-- **Gluts block the argument.** If a claim can be both true and false, denying all four alternatives does not exclude any of them. Changing the conditional does not help.
-- **The text needs a supplied premise.** Without "whatever arises does so in one of these four ways", the conclusion does not follow even in CL (`text_alone`).
-- **The result is not empty.** The premises are consistent, even in CL (`premises_consistent`).
+| Conditional | CL | K3 | LP | FDE |
+|---|---|---|---|---|
+| Material `⊃` | valid<br>`material_CL` | valid<br>`material_K3` | invalid<br>`material_LP` | invalid<br>`material_FDE` |
+| Non-contraposing `⇒` | valid<br>`nonContraposing_CL` | invalid<br>`nonContraposing_K3` | invalid<br>`nonContraposing_LP` | invalid<br>`nonContraposing_FDE` |
+| Contraposing `⟶` | valid<br>`contraposing_CL` | valid<br>`contraposing_K3` | valid<br>`contraposing_LP` | valid<br>`contraposing_FDE` |
+
+### Does it refute "something arises"?
+
+In CL and K3, yes. In LP and FDE the cell gives the minimal glut sets: the smallest sets of atoms that must be both true and false for the premises and "something arises" to hold together. Here `d` is any one thing.
+
+| Conditional | CL | K3 | LP and FDE |
+|---|---|---|---|
+| Material `⊃` | yes<br>`refutes_CL` | yes<br>`refutes_K3` | any one of `{arises d}`, `{fromSelf d}`, `{fromOther d}`, `{causeless d}`<br>`gluts_others` |
+| Non-contraposing `⇒` | yes<br>`refutes_CL` | yes<br>`refutes_K3` | the same four<br>`gluts_others` |
+| Contraposing `⟶` | yes<br>`refutes_CL` | yes<br>`refutes_K3` | only `{arises d}`<br>`gluts_contraposing` |
+
+### Notes
+
+- **Plain `Refutes` is always "no" in LP and FDE**, for any argument and any thesis (`Argument.not_refutes`). Making every atom both true and false makes every formula true. That is why those cells give glut sets instead.
+- **The conditional decides the LP and FDE results.** With the contraposing conditional, 1.1 is valid in all four logics.
+- **The invalid K3 cell comes from the conditional too.** The non-contraposing conditional does not support modus tollens there.
+- **In LP and FDE, proving is not refuting.** With the contraposing conditional, 1.1 proves "nothing arises", yet "something arises" can still be added if the arising of some thing is a glut.
+- **The supplied premise is needed only when "causeless" is its own atom.** With that encoding, the denials alone do not give the conclusion even in CL (`text_alone`). If it is defined as "neither from self nor from other", they do in CL and K3 (`rival.text_alone_K3`). See [decisions.md](decisions.md).
+- **The results are not empty.** The premises are consistent in CL over a non-empty domain (`premises_consistent`).
 
 ## Open
 

@@ -9,7 +9,7 @@ Each verse is stated as an argument, and Lean checks which logics it is valid in
 ## Build
 
 ```sh
-lake build
+lake build --wfail
 ```
 
 There are no dependencies beyond Lean. If it builds, every result is proved.
