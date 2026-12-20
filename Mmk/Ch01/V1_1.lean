@@ -177,3 +177,29 @@ theorem others_FDE (c : Conditional) (hc : c ≠ contraposing) : ¬ (rival c).Va
 end rival
 
 end Mmk.Ch01
+
+namespace Mmk
+
+variable {D : Type}
+
+/-! ## In 1.1, "from both" is redundant
+
+These hold of every valuation, and so in all four logics. -/
+
+open Atom
+
+/-- As a denial, it follows from the denial of either one. -/
+theorem both_redundant_denial (v : Bool → Atom D → Prop) (x : D)
+    (h : (∼(arises x ⋏ fromSelf x) : Formula D Atom).eval v true ∨
+      (∼(arises x ⋏ fromOther x) : Formula D Atom).eval v true) :
+    (∼(arises x ⋏ fromSelf x ⋏ fromOther x) : Formula D Atom).eval v true := by
+  revert h; sem; grind
+
+/-- As a disjunct, it changes neither when the disjunction is told true nor when it is told
+false. -/
+theorem both_redundant_disjunct (v : Bool → Atom D → Prop) (x : D) (b : Bool) :
+    (fromSelf x ⋎ fromOther x ⋎ fromSelf x ⋏ fromOther x ⋎ causeless x : Formula D Atom).eval v b ↔
+      (fromSelf x ⋎ fromOther x ⋎ causeless x : Formula D Atom).eval v b := by
+  cases b <;> sem <;> grind
+
+end Mmk

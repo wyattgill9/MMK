@@ -10,27 +10,37 @@ The theorems are about the encodings in this repository. Whether an encoding is 
 
 ### The three conditionals
 
-Verses rarely say which "if … then" they need, so each is tried.
+Verses rarely say which "if … then" they need, so each is tried. The theorems named in this section are in the namespace `Mmk` ([Facts.lean](../Mmk/Facts.lean)).
 
 | | Told true when | Told false when |
 |---|---|---|
-| Material `p ⊃ q` | `p` is told false, or `q` is told true | `p` is told true and `q` is told false |
-| Non-contraposing `p ⇒ q` | if `p` is told true, so is `q` | the same |
-| Contraposing `p ⟶ q` | if `p` is told true, so is `q`; and if `q` is told false, so is `p` | the same |
+| Material `p ⊃ q` | `p` is told false, or `q` is told true<br>`truth_material` | `p` is told true and `q` is told false<br>`falsity` |
+| Non-contraposing `p ⇒ q` | if `p` is told true, so is `q`<br>`truth_nonContraposing` | the same<br>`falsity` |
+| Contraposing `p ⟶ q` | if `p` is told true, so is `q`; and if `q` is told false, so is `p`<br>`truth_contraposing` | the same<br>`falsity` |
 
 **Why these truth conditions.**
 
 - *Material* is `∼(p ⋏ ∼q)`, so it adds nothing to negation and conjunction.
 - *Non-contraposing* asks only that truth be preserved. That is exactly what modus ponens needs.
-- *Contraposing* asks also that falsity be preserved backwards. That is exactly what modus tollens needs. It is defined as `(p ⇒ q) ⋏ (∼q ⇒ ∼p)`, which is RM3's conditional in LP and Łukasiewicz's in K3. Defining it this way gives one conditional for all four logics, where RM3's own covers only LP's three values.
+- *Contraposing* asks also that falsity be preserved backwards. That is exactly what modus tollens needs. It is defined as `(p ⇒ q) ⋏ (∼q ⇒ ∼p)`, which is RM3's conditional in LP (`contra_rm3`) and Łukasiewicz's in K3 (`contra_luk`). Defining it this way gives one conditional for all four logics, where RM3's own covers only LP's three values.
 
-**Why this falsity condition.** A conditional is told false by a counterexample: `p` told true and `q` told false. All three share it, so they differ only in what makes them true. It also keeps each logic intact: no formula has a glut in K3 or a gap in LP unless some atom does. The results for 1.1 do not depend on it, because 1.1 asserts its conditional and never denies it.
+**Why this falsity condition.** A conditional is told false by a counterexample: `p` told true and `q` told false. All three share it, so they differ only in what makes them true. It also keeps each logic intact: no formula has a glut unless some atom does (`no_glut`), so none has one in K3, and no formula has a gap unless some atom does (`no_gap`), so none has one in LP. The results for 1.1 do not depend on it, because 1.1 asserts its conditional and never denies it.
 
-| | Modus ponens | Modus tollens |
-|---|---|---|
-| Material `⊃` | CL, K3 | CL, K3 |
-| Non-contraposing `⇒` | all four | CL only |
-| Contraposing `⟶` | all four | all four |
+**Modus ponens**
+
+| | CL | K3 | LP | FDE |
+|---|---|---|---|---|
+| Material `⊃` | holds<br>`mp_material_CL` | holds<br>`mp_material_K3` | fails<br>`mp_material_LP` | fails<br>`mp_material_FDE` |
+| Non-contraposing `⇒` | holds<br>`mp_nonContraposing` | holds<br>`mp_nonContraposing` | holds<br>`mp_nonContraposing` | holds<br>`mp_nonContraposing` |
+| Contraposing `⟶` | holds<br>`mp_contraposing` | holds<br>`mp_contraposing` | holds<br>`mp_contraposing` | holds<br>`mp_contraposing` |
+
+**Modus tollens**
+
+| | CL | K3 | LP | FDE |
+|---|---|---|---|---|
+| Material `⊃` | holds<br>`mt_material_CL` | holds<br>`mt_material_K3` | fails<br>`mt_material_LP` | fails<br>`mt_material_FDE` |
+| Non-contraposing `⇒` | holds<br>`mt_nonContraposing_CL` | fails<br>`mt_nonContraposing_K3` | fails<br>`mt_nonContraposing_LP` | fails<br>`mt_nonContraposing_FDE` |
+| Contraposing `⟶` | holds<br>`mt_contraposing` | holds<br>`mt_contraposing` | holds<br>`mt_contraposing` | holds<br>`mt_contraposing` |
 
 ## 1.1
 
@@ -46,8 +56,8 @@ Verses rarely say which "if … then" they need, so each is tried.
 
 **"From both" is redundant, twice over.** It is the conjunction of "from self" and "from other".
 
-- *As a denial*, it follows from the denial of either one, in all four logics.
-- *As a supplied disjunct*, it adds nothing: the disjunction is told true, and told false, in the same cases without it.
+- *As a denial*, it follows from the denial of either one, in all four logics (`Mmk.both_redundant_denial`).
+- *As a supplied disjunct*, it adds nothing: the disjunction is told true, and told false, in the same cases without it (`Mmk.both_redundant_disjunct`).
 
 It is kept because the verse states it.
 
