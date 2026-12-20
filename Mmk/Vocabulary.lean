@@ -15,5 +15,9 @@ inductive Atom (D : Type) where
   | fromOther (x : D)
   /-- *ahetutaḥ*: without a cause. -/
   | causeless (x : D)
+  /-- *sat*: `x` exists. -/
+  | existent (x : D)
+  /-- *pratyaya*: `c` is a condition of `x`. -/
+  | conditionOf (c x : D)
 
 end Mmk
